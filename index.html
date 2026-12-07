@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1a3d">
+<meta name="description" content="Four tiny birthday games: cake tower, tic-tac-toe, a flying ace and a potato grand prix.">
+<title>Happy Birthday! A Tiny Birthday Arcade</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffd6e7'/%3E%3Crect x='14' y='30' width='36' height='20' rx='6' fill='%23ff7eb6'/%3E%3Crect x='14' y='30' width='36' height='7' rx='3' fill='%23fff'/%3E%3Crect x='22' y='16' width='4' height='12' fill='%23ffd166'/%3E%3Crect x='38' y='16' width='4' height='12' fill='%23ffd166'/%3E%3Ccircle cx='24' cy='14' r='3' fill='%23ffd166'/%3E%3Ccircle cx='40' cy='14' r='3' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="600" height="960" aria-label="A tiny birthday arcade"></canvas>
+</div>
+
+<div id="intro" class="overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+  <div class="intro-card">
+    <h1 id="intro-title">Happy Birthday<span>!</span></h1>
+    <p class="intro-sub">Four tiny games, made just for you.<br>Whose birthday is it?</p>
+    <form id="name-form" autocomplete="off">
+      <label class="sr-only" for="name-input">Your name</label>
+      <input id="name-input" maxlength="20" placeholder="Type your name…" autocomplete="off" spellcheck="false">
+      <button type="submit" id="start-btn">Let's celebrate</button>
+    </form>
+    <button id="intro-back" class="intro-back" type="button">Back to the games</button>
+    <p class="intro-note">Best with the sound on.</p>
+  </div>
+</div>
+
+<div id="congrats" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="congrats-title">
+  <div class="congrats-card">
+    <img class="congrats-gif" src="cat-kiss.gif" alt="A cat blowing a kiss">
+    <p class="congrats-kicker">all four stars</p>
+    <h2 id="congrats-title">Congratulations, <span id="congrats-name">Birthday Star</span>!</h2>
+    <p class="congrats-sub">You played every game. The grand finale is ready for you.</p>
+    <div class="congrats-actions">
+      <button id="congrats-finale" class="congrats-primary" type="button">Open the grand finale</button>
+      <button id="congrats-close" class="congrats-close" type="button">Keep playing</button>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

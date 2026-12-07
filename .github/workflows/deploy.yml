@@ -1,0 +1,162 @@
+name: deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - package.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to itch.io
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect version bump
+        id: bump
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+
+          old_version=""
+          if [[ -n "$BEFORE" ]] && git cat-file -e "${BEFORE}:package.json" 2>/dev/null; then
+            old_version="$(
+              git show "${BEFORE}:package.json" |
+                node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).version'
+            )"
+          fi
+
+          new_version="$(
+            node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).version' < package.json
+          )"
+
+          if [[ ! "$new_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::package.json must define a numeric x.y.z version."
+            exit 1
+          fi
+
+          echo "Previous version: ${old_version:-none}"
+          echo "Current version: $new_version"
+
+          if [[ "$old_version" == "$new_version" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Version unchanged; skipping deployment."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "version=$new_version" >> "$GITHUB_OUTPUT"
+            echo "Version changed; deployment will proceed."
+          fi
+
+      - name: Set up Node.js
+        if: steps.bump.outputs.changed == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Build game
+        if: steps.bump.outputs.changed == 'true'
+        run: npm run build
+
+      - name: Validate production build
+        if: steps.bump.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for file in index.html styles.css game.js cat-kiss.gif HBD.mid; do
+            if [[ ! -s "dist/$file" ]]; then
+              echo "::error::Build output is missing dist/$file."
+              exit 1
+            fi
+          done
+
+          echo "Build output:"
+          find dist -maxdepth 1 -type f -printf '%f\n' | sort
+
+      - name: Package HTML5 game
+        if: steps.bump.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cd dist
+          zip -qr "$GITHUB_WORKSPACE/game.zip" .
+
+          if ! unzip -Z1 "$GITHUB_WORKSPACE/game.zip" | grep -Eq '^index\.html$'; then
+            echo "::error::game.zip must contain index.html at its root."
+            exit 1
+          fi
+
+          echo "Archive contents:"
+          unzip -Z1 "$GITHUB_WORKSPACE/game.zip" | sort
+
+      - name: Install Butler
+        if: steps.bump.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p "$RUNNER_TEMP/butler"
+          curl --fail --silent --show-error --location \
+            --retry 3 \
+            --output "$RUNNER_TEMP/butler.zip" \
+            "https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default"
+          unzip -q "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          "$RUNNER_TEMP/butler/butler" -V
+          echo "$RUNNER_TEMP/butler" >> "$GITHUB_PATH"
+
+      - name: Validate deployment configuration
+        if: steps.bump.outputs.changed == 'true'
+        shell: bash
+        env:
+          ITCH_USER: ${{ vars.ITCH_USER }}
+          ITCH_PROJECT: ${{ vars.ITCH_PROJECT }}
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          set -euo pipefail
+
+          [[ -n "$ITCH_USER" ]] || {
+            echo "::error::Missing repository variable ITCH_USER."
+            exit 1
+          }
+          [[ -n "$ITCH_PROJECT" ]] || {
+            echo "::error::Missing repository variable ITCH_PROJECT."
+            exit 1
+          }
+          [[ -n "$BUTLER_API_KEY" ]] || {
+            echo "::error::Missing repository secret BUTLER_API_KEY."
+            exit 1
+          }
+
+      - name: Push game to itch.io
+        if: steps.bump.outputs.changed == 'true'
+        shell: bash
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_USER: ${{ vars.ITCH_USER }}
+          ITCH_PROJECT: ${{ vars.ITCH_PROJECT }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          set -euo pipefail
+          butler push \
+            "$GITHUB_WORKSPACE/game.zip" \
+            "$ITCH_USER/$ITCH_PROJECT:html5" \
+            --userversion="$VERSION"

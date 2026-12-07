@@ -1,0 +1,12 @@
+- generic [active] [ref=f5e1]:
+  - generic "A tiny birthday arcade" [ref=f5e3]
+  - dialog "Happy Birthday!" [ref=f5e4]:
+    - generic [ref=f5e5]:
+      - heading "Happy Birthday!" [level=1] [ref=f5e6]
+      - paragraph [ref=f5e7]: Four tiny games, made just for you.Whose birthday is it?
+      - generic [ref=f5e8]:
+        - generic [ref=f5e9]: Your name
+        - textbox "Your name" [ref=f5e10]:
+          - /placeholder: Type your name…
+        - button "Let's celebrate" [ref=f5e11] [cursor=pointer]
+      - paragraph [ref=f5e12]: Best with the sound on.

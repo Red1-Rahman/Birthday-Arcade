@@ -1,0 +1,301 @@
+:root {
+  --pink: #ff7eb6;
+  --pink-deep: #e8579a;
+  --plum: #3b2340;
+  --plum-soft: #6b4a72;
+  --cream: #fff7fb;
+  --gold: #ffd166;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #24142f;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:
+    radial-gradient(900px 700px at 18% 8%, rgba(255, 126, 182, .20), transparent 60%),
+    radial-gradient(900px 700px at 82% 92%, rgba(143, 211, 255, .18), transparent 60%),
+    #24142f;
+}
+
+canvas {
+  display: block;
+  border-radius: 20px;
+  background: #ffd6e8;
+  box-shadow: 0 34px 90px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .06);
+  outline: none;
+}
+
+/* ---------- name screen ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: radial-gradient(700px 600px at 50% 45%, rgba(59, 35, 64, .32), rgba(35, 18, 46, .72));
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+  transition: opacity .5s ease, visibility .5s ease;
+}
+
+.overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro-card {
+  width: min(430px, 92vw);
+  padding: 34px 30px 26px;
+  border-radius: 30px;
+  text-align: center;
+  color: var(--plum);
+  background:
+    radial-gradient(120% 120% at 20% 0%, rgba(255, 255, 255, .95), rgba(255, 247, 251, .92) 55%, rgba(255, 226, 242, .95));
+  box-shadow: 0 30px 90px rgba(30, 12, 42, .55), inset 0 1px 0 #fff;
+  border: 1px solid rgba(255, 255, 255, .8);
+  animation: card-in .6s cubic-bezier(.2, .9, .2, 1) both;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(18px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.intro-card h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(34px, 9vw, 46px);
+  line-height: 1;
+  letter-spacing: -.02em;
+  color: var(--plum);
+}
+
+.intro-card h1 span {
+  color: var(--pink);
+  font-style: normal;
+}
+
+.intro-sub {
+  margin: 14px 0 24px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--plum-soft);
+}
+
+#name-form {
+  display: grid;
+  gap: 12px;
+}
+
+#name-input {
+  width: 100%;
+  padding: 15px 18px;
+  border-radius: 16px;
+  border: 2px solid rgba(232, 87, 154, .22);
+  background: rgba(255, 255, 255, .86);
+  font: 600 17px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--plum);
+  text-align: center;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+#name-input::placeholder { color: #b79ab6; font-weight: 500; }
+
+#name-input:focus {
+  border-color: var(--pink);
+  background: #fff;
+  box-shadow: 0 0 0 5px rgba(255, 126, 182, .16);
+}
+
+#start-btn {
+  width: 100%;
+  padding: 15px 18px;
+  border: 0;
+  border-radius: 16px;
+  cursor: pointer;
+  font: 800 16px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #fff;
+  background: var(--pink-deep);
+  box-shadow: 0 6px 16px rgba(232, 87, 154, .32);
+  min-height: 48px;
+  transition: background .15s, transform .1s;
+}
+
+#start-btn:hover { background: #d94a8d; }
+#start-btn:active { transform: translateY(1px) scale(.99); }
+
+.intro-back {
+  display: none;
+  margin: 14px auto 0;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--plum-soft);
+  font: 600 12.5px system-ui, sans-serif;
+  cursor: pointer;
+  opacity: .8;
+}
+.intro-back:hover { opacity: 1; text-decoration: underline; }
+.intro-back.visible { display: block; }
+
+.intro-note {
+  margin: 20px 0 0;
+  font-size: 11.5px;
+  letter-spacing: .04em;
+  color: #a98aa8;
+}
+
+/* ---------- all-stars congratulations ---------- */
+#congrats { z-index: 30; }
+
+.congrats-card {
+  width: min(370px, 92vw);
+  max-height: 94vh;
+  overflow-y: auto;
+  padding: 20px 24px 20px;
+  border-radius: 30px;
+  text-align: center;
+  color: var(--plum);
+  background:
+    radial-gradient(120% 120% at 20% 0%, rgba(255, 255, 255, .97), rgba(255, 247, 251, .94) 55%, rgba(255, 226, 242, .96));
+  box-shadow: 0 30px 90px rgba(30, 12, 42, .6), inset 0 1px 0 #fff;
+  border: 1px solid rgba(255, 255, 255, .85);
+  animation: card-in .55s cubic-bezier(.2, .9, .2, 1) both;
+}
+
+.congrats-gif {
+  display: block;
+  width: min(255px, 68vw);
+  aspect-ratio: 498 / 455;
+  object-fit: cover;
+  margin: 0 auto 14px;
+  border-radius: 22px;
+  border: 4px solid #fff;
+  background: #f6d9e6;
+  box-shadow: 0 14px 34px rgba(232, 87, 154, .28);
+}
+
+.congrats-kicker {
+  margin: 0 0 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--pink-deep);
+}
+
+.congrats-card h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(25px, 7vw, 31px);
+  line-height: 1.12;
+  letter-spacing: -.01em;
+  color: var(--plum);
+}
+
+.congrats-card h2 span { color: var(--pink-deep); }
+
+.congrats-sub {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--plum-soft);
+}
+
+.congrats-actions {
+  display: grid;
+  gap: 9px;
+  margin-top: 17px;
+}
+
+.congrats-primary {
+  width: 100%;
+  min-height: 50px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 16px;
+  cursor: pointer;
+  font: 800 16px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #fff;
+  background: linear-gradient(135deg, #ff8cc1, #e8579a 55%, #c94f9f);
+  box-shadow: 0 10px 24px rgba(232, 87, 154, .38), inset 0 1px 0 rgba(255, 255, 255, .5);
+  transition: transform .15s, box-shadow .15s, filter .15s;
+}
+
+.congrats-primary:hover { transform: translateY(-1px); filter: saturate(1.1); box-shadow: 0 14px 30px rgba(232, 87, 154, .46); }
+.congrats-primary:active { transform: translateY(1px) scale(.99); }
+
+.congrats-close {
+  padding: 9px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--plum-soft);
+  font: 700 13px system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+  opacity: .82;
+}
+
+.congrats-close:hover { opacity: 1; text-decoration: underline; }
+
+.congrats-primary:focus-visible,
+.congrats-close:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-height: 700px) {
+  .intro-card { padding: 24px 24px 18px; border-radius: 24px; }
+  .intro-sub { margin: 10px 0 16px; }
+  .intro-note { margin-top: 12px; }
+  .congrats-card { padding: 14px 18px 14px; }
+  .congrats-gif { width: min(150px, 42vw); margin-bottom: 10px; }
+  .congrats-card h2 { font-size: clamp(22px, 6vw, 27px); }
+  .congrats-sub { font-size: 12.5px; }
+  .congrats-actions { margin-top: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-card, .congrats-card { animation: card-in .5s ease both; }
+  #start-btn, .congrats-primary { transition: none; }
+}
+
+#start-btn:focus-visible,
+.intro-back:focus-visible {
+  outline: 3px solid var(--plum);
+  outline-offset: 3px;
+}
